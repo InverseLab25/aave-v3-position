@@ -18,6 +18,7 @@ import { extractRevertMessage } from '../utils/errors'
 import { healthFactor, evaluateHf } from '../utils/health'
 
 import { clearQuoteCache } from '../adapters/http'
+import { QUOTE_DEBOUNCE_MS, QUOTE_REFRESH_MS } from '../adapters/quoteTiming'
 import type { CloseErrorKind } from '../lib/deleverage'
 import { PRICE_IMPACT_HIGH_PERCENT, suggestWiderSlippage } from '../lib/closePlan'
 import { simulateAndWrite } from '../utils/contract'
@@ -46,19 +47,6 @@ const DEFAULT_SLIPPAGE_PERCENT = 0.1
 
 /** Never nudge a user past this in a one-click retry, however wide the failure suggests. */
 const SLIPPAGE_SUGGESTION_CAP = 1
-
-// How often the open modal re-quotes. Aggregator quotes go stale within seconds, and the
-// router enforces the output floor frozen into its calldata, so a preview that is not
-// refreshed stops describing the transaction that would actually be submitted.
-/**
- * Gap between one quote settling and the next being requested.
- *
- * This is a REST period, not a period. Actual cadence is roughly
- * `debounce + quote latency + QUOTE_REFRESH_MS`, which self-adjusts: a cheap pair refreshes
- * every ~3.5s, a 200 WETH split route every ~10s. Refreshing faster than a quote takes cannot
- * produce fresher numbers, it only produces more overlapping requests.
- */
-const QUOTE_REFRESH_MS = 3000
 
 /**
  * Pill control sitting inside a text input, matching the MAX button in BorrowRepayModal so
@@ -339,7 +327,7 @@ export function ClosePositionModal({
     }
 
     // Debounce slightly if the user rapidly changes collateral or slippage.
-    const timeout = setTimeout(run, 300)
+    const timeout = setTimeout(run, QUOTE_DEBOUNCE_MS)
     return () => {
       isMounted = false
       clearTimeout(timeout)

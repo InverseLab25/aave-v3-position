@@ -122,8 +122,6 @@ export interface OpenPreview {
   priceImpactPercent: number | null
 }
 
-export const DEBOUNCE_MS = 400
-
 /**
  * How long to wait for the open's receipt before giving up on reporting what it settled at.
  *

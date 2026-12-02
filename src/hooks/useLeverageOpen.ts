@@ -20,10 +20,10 @@ import {
 } from '../lib/delegationCache'
 import type { TxOutcome } from '../lib/txOutcome'
 import { clearQuoteCache } from '../adapters/http'
+import { QUOTE_DEBOUNCE_MS } from '../adapters/quoteTiming'
 import type { QuoteResponse } from '../adapters/types'
 import type { StrategiesRemedy } from '../lib/strategiesErrors'
 import {
-  DEBOUNCE_MS,
   inputKey,
   type LeverageOpenInput,
   type OpenDeps,
@@ -327,7 +327,7 @@ export function useLeverageOpen(
             prev.pair === forPair ? { ...prev, measured: m } : prev,
           ),
       })
-    }, DEBOUNCE_MS)
+    }, QUOTE_DEBOUNCE_MS)
 
     return () => {
       cancelled = true

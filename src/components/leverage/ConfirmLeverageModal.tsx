@@ -20,15 +20,7 @@ import { RouteDetails } from './RouteDetails'
 import { RoutePicker } from '../RoutePicker'
 import { SlippageField } from './SlippageField'
 import { T, MODAL_WIDTH } from '../../styles/theme'
-
-/**
- * Rest between one quote settling and the next being requested — NOT a fixed interval.
- *
- * Same reasoning as the close modal: a route at size takes seconds to compute, so a timer that
- * fires regardless launches quotes that overlap the one still running, and they queue up on the
- * slowest endpoint in the app. Waiting for the current one to settle keeps exactly one in flight.
- */
-const QUOTE_REFRESH_MS = 3000
+import { QUOTE_REFRESH_MS } from '../../adapters/quoteTiming'
 
 interface ConfirmLeverageModalProps {
   /** "Open long WETH" / "Boost long WETH" — the same label the panel's button carries. */
