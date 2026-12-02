@@ -248,6 +248,25 @@ describe('simulateSwap', () => {
     expect(mocks.limitedFetch.mock.calls.length).toBe(afterFirst + 1)
   })
 
+  it('runs one search when several routes ask about the same token at once', async () => {
+    const unknown = '0x7777777777777777777777777777777777777777'
+    mocks.limitedFetch.mockImplementation(async (_url: string, init: RequestInit) => {
+      const method = JSON.parse(init.body as string).method
+      return {
+        ok: true,
+        status: 200,
+        json: async () => (method === 'eth_call' ? { result: word(10n ** 30n) } : simulated(3n)),
+      }
+    })
+
+    // The top four routes are measured together. Each used to start its own forty probes.
+    await Promise.all([1, 2, 3, 4].map(() => simulateSwap({ ...INPUT, tokenIn: unknown })))
+
+    const methods = mocks.limitedFetch.mock.calls.map((c) => JSON.parse(c[1].body).method)
+    expect(methods.filter((m) => m === 'eth_call')).toHaveLength(40)
+    expect(methods.filter((m) => m === 'eth_simulateV1')).toHaveLength(4)
+  })
+
   it('returns null when a token layout cannot be found', async () => {
     // A wrong override produces a revert on an empty balance, which would read as a bad route.
     // Answering "I could not ask" instead keeps the caller on the aggregator's own figure.

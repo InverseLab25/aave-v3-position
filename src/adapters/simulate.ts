@@ -107,10 +107,12 @@ const KNOWN_SLOTS: Record<string, Slots> = {
   '8453:0x833589fcd6edb6e08f4c7c32d4f71b54bda02913': { bal: 9, allow: 10 },
   // Base WETH (WETH9: name, symbol, decimals, balanceOf, allowance).
   '8453:0x4200000000000000000000000000000000000006': { bal: 3, allow: 4 },
+  // Arbitrum native USDC (FiatTokenV2, same layout as Base's).
+  '42161:0xaf88d065e77c8cc2239327c5edb3a432268e5831': { bal: 9, allow: 10 },
 }
 
 /** Layouts found at runtime, and the tokens we failed to find one for. Session-lived. */
-const discovered = new Map<string, Slots | null>()
+const discovered = new Map<string, Promise<Slots | null>>()
 
 /** Exposed for tests, which must not inherit a layout cached by an earlier one. */
 export function clearSlotCache(): void {
@@ -152,8 +154,27 @@ async function findSlots(
   const key = `${chainId}:${token.toLowerCase()}`
   const known = KNOWN_SLOTS[key]
   if (known) return known
-  if (discovered.has(key)) return discovered.get(key) ?? null
+  // The search is shared while it runs, not only once it lands. The top routes are simulated
+  // together and each asks about the same token, so caching just the answer let every one of
+  // them start its own forty probes: 160 calls where 40 would do.
+  const running = discovered.get(key)
+  if (running) return running
+  const search = probeSlots(url, token, owner, spender, signal)
+  discovered.set(key, search)
+  // A search that threw (superseded, node unreachable) learned nothing about the token, so it
+  // must not stand as the answer for the rest of the session.
+  search.catch(() => discovered.delete(key))
+  return search
+}
 
+/** The probe itself. Only `findSlots` calls this, so a token is searched once at a time. */
+async function probeSlots(
+  url: string,
+  token: string,
+  owner: string,
+  spender: string,
+  signal?: AbortSignal,
+): Promise<Slots | null> {
   const balanceOf = '0x70a08231' + owner.slice(2).toLowerCase().padStart(64, '0')
   const allowance =
     '0xdd62ed3e' +
@@ -172,9 +193,7 @@ async function findSlots(
       ? undefined
       : (await Promise.all(range.map((n) => probe(n, slot2(owner, spender, n), allowance)))).find((n) => n >= 0)
 
-  const found = bal !== undefined && allow !== undefined ? { bal, allow } : null
-  discovered.set(key, found)
-  return found
+  return bal !== undefined && allow !== undefined ? { bal, allow } : null
 }
 
 /** The shape `eth_simulateV1` answers with, narrowed to what is read here. */
