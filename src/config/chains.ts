@@ -91,7 +91,8 @@ export const CHAIN_CONFIGS: Record<number, ChainConfig> = {
     adapters: ['KyberSwap', 'Socket', 'OpenOcean', 'ParaSwap', 'Odos', '0x'],
     defaultTokens: [
       { underlyingAsset: '0x4200000000000000000000000000000000000006', symbol: 'WETH', decimals: 18 },
-      { underlyingAsset: '0x7F5c764cBc14f9669B88837ca1490cCa17c31607', symbol: 'USDC', decimals: 6 },
+      { underlyingAsset: '0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85', symbol: 'USDC', decimals: 6 },
+      { underlyingAsset: '0x7F5c764cBc14f9669B88837ca1490cCa17c31607', symbol: 'USDC.e', decimals: 6 },
       { underlyingAsset: '0x94b008aA00579c1307B0EF2c499aD98a8ce58e58', symbol: 'USDT', decimals: 6 },
     ],
   },
@@ -110,7 +111,8 @@ export const CHAIN_CONFIGS: Record<number, ChainConfig> = {
     adapters: ['KyberSwap', 'Socket', 'OpenOcean', 'ParaSwap', 'Odos', '0x'],
     defaultTokens: [
       { underlyingAsset: '0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270', symbol: 'WPOL', decimals: 18 },
-      { underlyingAsset: '0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174', symbol: 'USDC', decimals: 6 },
+      { underlyingAsset: '0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359', symbol: 'USDC', decimals: 6 },
+      { underlyingAsset: '0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174', symbol: 'USDC.e', decimals: 6 },
       // Same LayerZero USDT0 migration as Arbitrum's; reports `USDT0` on-chain.
       { underlyingAsset: '0xc2132D05D31c914a87C6611C10748AEb04B58e8F', symbol: 'USDT0', decimals: 6 },
     ],
@@ -157,6 +159,7 @@ export const CHAIN_CONFIGS: Record<number, ChainConfig> = {
     defaultTokens: [
       { underlyingAsset: '0x82aF49447D8a07e3bd95BD0d56f35241523fBab1', symbol: 'WETH', decimals: 18 },
       { underlyingAsset: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831', symbol: 'USDC', decimals: 6 },
+      { underlyingAsset: '0xFF970A61A04b1cA14834A43f5dE4533eBDDB5CC8', symbol: 'USDC.e', decimals: 6 },
       // Bridged USDT migrated to LayerZero's USDT0; the token reports `USD₮0` on-chain. Spelled
       // ASCII here so it matches on symbol lookups and renders in any font.
       { underlyingAsset: '0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9', symbol: 'USDT0', decimals: 6 },

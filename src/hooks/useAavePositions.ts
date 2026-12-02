@@ -69,6 +69,15 @@ const aavePoolAbi = [
 const SECONDS_PER_YEAR = 31536000
 const RAY = 10n ** 27n
 
+// Bridged USDC reports plain `USDC` on-chain, same as the native one listed beside it, and it
+// comes first in the reserve list. Left alone, a symbol lookup lands on the bridged token and
+// reads the wallet balance of the wrong asset. Lowercased addresses; no two chains share one.
+const BRIDGED_USDC = new Set([
+  '0xff970a61a04b1ca14834a43f5de4533ebddb5cc8', // Arbitrum
+  '0x7f5c764cbc14f9669b88837ca1490cca17c31607', // Optimism
+  '0x2791bca1f2de4661ed88a30c99a7a9449aa84174', // Polygon
+])
+
 function calculateAPY(rateInRay: bigint) {
   const apr = Number(rateInRay) / Number(RAY)
   const apy = Math.pow(1 + apr / SECONDS_PER_YEAR, SECONDS_PER_YEAR) - 1
@@ -385,7 +394,10 @@ export function useAavePositions(options?: UseAavePositionsOptions) {
   // Aave returns uint256 max when there is no debt to be liquidated against.
   const formattedHealthFactor = healthFactor === maxUint256 ? '∞' : formatUnits(healthFactor, 18)
 
-  const globalReserves = uiData[0].result[0]
+  const globalReserves = uiData[0].result[0].map((reserve) => ({
+      ...reserve,
+      symbol: BRIDGED_USDC.has(reserve.underlyingAsset.toLowerCase()) ? 'USDC.e' : reserve.symbol,
+    }))
   const userReserves = uiData[1].result[0]
 
   let totalEarningsUsd = 0
